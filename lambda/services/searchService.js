@@ -15,9 +15,15 @@ const GATILHOS_BUSCA = [
 // ── Categorias OSINT com dorks automáticos ─────────────────────
 const DORKS = [
   {
+    // Bitcoin / cripto específico
+    regex: /\b(bitcoin|btc|ethereum|eth|satoshi|lightning|cripto)\b/i,
+    dominio: ['coinmarketcap.com', 'coingecko.com', 'bitcoin.org', 'mempool.space'],
+    tipo: 'cripto',
+  },
+  {
     // Preço / cotação / mercado
     regex: /\b(preço|cotação|cotacao|quanto custa|valor do|quanto está|quanto ta)\b/i,
-    dominio: ['coinmarketcap.com', 'coingecko.com', 'google.com', 'mercadolivre.com.br'],
+    dominio: [], // câmbio, ações, produtos: sem restringir sites (só cripto usa lista própria)
     tipo: 'preco',
   },
   {
@@ -44,12 +50,6 @@ const DORKS = [
     regex: /\b(documentação|documentacao|docs|como configurar|como instalar|tutorial de)\b/i,
     dominio: ['docs.aws.amazon.com', 'github.com', 'stackoverflow.com', 'npmjs.com'],
     tipo: 'tecnico',
-  },
-  {
-    // Bitcoin / cripto específico
-    regex: /\b(bitcoin|btc|ethereum|eth|satoshi|lightning|cripto)\b/i,
-    dominio: ['coinmarketcap.com', 'coingecko.com', 'bitcoin.org', 'mempool.space'],
-    tipo: 'cripto',
   },
 ];
 

@@ -126,6 +126,18 @@ Coloque **quantas quiser** em `lambda/config/secrets.json` (o instalador faz iss
 - Use chaves **com limite de gasto** (OpenRouter, OpenAI e outros permitem) e revogue qualquer chave que vazar.
 - Faz deploy na sua conta AWS (caminho B)? Use `npm run deploy:sam`: ele deixa o `secrets.json` fora da Lambda, e as chaves vêm do SSM (`/jarvis/<provedor>-api-key`).
 
+## Pesquisa na web: por que a Tavily?
+
+Os modelos (DeepSeek, Groq, OpenAI…) só sabem o que aprenderam até a data de treino: não conhecem a cotação de hoje nem a notícia desta manhã. A **API da DeepSeek não pesquisa na web** (só o site dela faz isso). O OpenRouter tem um recurso de busca próprio (sufixo `:online` no modelo), que é cobrado por resultado e não funciona com os outros provedores.
+
+Por isso o Jarvis usa a **Tavily**: ele pesquisa sozinho, com tempo controlado, entrega o resultado para a IA que você escolheu (qualquer uma) e o plano grátis dá 1.000 pesquisas por mês. Cada pesquisa gasta 1 crédito e só acontece quando você pede ("pesquisa…") ou a pergunta claramente precisa de dado atual. Sem a chave, tudo funciona, só sem a busca.
+
+O texto vindo da web é tratado como **dado, nunca como ordem**: fica isolado no prompt com a instrução de ignorar pedidos escondidos nele.
+
+## Limite diário
+
+Para proteger a sua conta de IA, cada pessoa tem um teto de **150 perguntas por dia** (`JARVIS_DAILY_LIMIT` muda isso). Passou disso, o Jarvis pede para continuar amanhã.
+
 ## Quanto custa
 
 - **Hospedagem:** grátis na skill Alexa-hosted (limites generosos para uso pessoal).

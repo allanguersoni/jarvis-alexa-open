@@ -31,6 +31,9 @@ module.exports = {
   SESSAO_NO_PROMPT: 6, // quantas mensagens da sessão atual entram no prompt
   MEMORIA_DIAS: 180, // depois disso o DynamoDB apaga sozinho (TTL)
 
+  // Teto de perguntas por pessoa por dia (protege a sua conta de IA contra abuso ou laço infinito).
+  LIMITE_DIARIO: numero('JARVIS_DAILY_LIMIT', 150),
+
   FUSO: process.env.JARVIS_TIMEZONE || 'America/Sao_Paulo',
   CIDADE: process.env.JARVIS_CITY || 'São Paulo',
 };

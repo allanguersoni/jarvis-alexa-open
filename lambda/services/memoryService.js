@@ -46,6 +46,8 @@ async function carregar(id, timeoutMs = 800) {
       historico: Array.isArray(item.historico) ? item.historico : [],
       turnos: item.turnos || 0,
       atualizadoEm: item.atualizadoEm || null,
+      dia: item.dia || null,
+      usoDia: item.usoDia || 0,
     };
   } catch (err) {
     logger.warn('Memória: falha ao carregar', { erro: err.code || err.name });
@@ -61,6 +63,8 @@ async function salvar(memoria, timeoutMs = 700) {
     id: memoria.id,
     historico: (memoria.historico || []).slice(-settings.MEMORIA_MAX_MENSAGENS),
     turnos: memoria.turnos || 0,
+    dia: memoria.dia || null,
+    usoDia: memoria.usoDia || 0,
     atualizadoEm: new Date(agora).toISOString(),
     ttl: Math.floor(agora / 1000) + settings.MEMORIA_DIAS * 24 * 3600,
   };
