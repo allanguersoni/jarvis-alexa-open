@@ -37,7 +37,7 @@ const builder = Alexa.SkillBuilders.custom()
   .addErrorHandlers(errorHandler)
   // Necessário para a Progressive Response ("Um momento").
   .withApiClient(new Alexa.DefaultApiClient())
-  .withCustomUserAgent('jarvis-alexa/2.0');
+  .withCustomUserAgent('jarvis-alexa/2.1');
 
 // No deploy SAM o ID da skill vem do template; só ela pode chamar esta Lambda.
 if (process.env.ALEXA_SKILL_ID) builder.withSkillId(process.env.ALEXA_SKILL_ID);
