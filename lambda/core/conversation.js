@@ -79,11 +79,14 @@ async function responderPergunta(handlerInput, pergunta, opcoes = {}) {
       sessao.lastQuery = undefined;
       sessao.usoSessao = 0;
     }
-    const mem = sessao.memoriaCarregada ? null : await memoria.carregar(id, prazo.fatia(800, 4000));
+    // Memória (só na 1ª vez da sessão) e contador diário são chamadas independentes ao DynamoDB: vão juntas.
+    const [mem, usoHoje] = await Promise.all([
+      sessao.memoriaCarregada ? null : memoria.carregar(id, prazo.fatia(800, 4000)),
+      memoria.registrarUso(id, dataDeHoje(), prazo.fatia(500, 50)),
+    ]);
 
     // Teto diário por pessoa, ANTES de qualquer chamada paga (busca ou IA). O contador é atômico e fica
     // fora da memória (apagar a conversa não zera). Se o banco falhar, vale um teto por sessão.
-    const usoHoje = await memoria.registrarUso(id, dataDeHoje(), prazo.fatia(500, 50));
     const uso = usoHoje !== null ? usoHoje : (sessao.usoSessao = (sessao.usoSessao || 0) + 1);
     if (uso > settings.LIMITE_DIARIO) {
       logger.warn('Limite diário atingido', { limite: settings.LIMITE_DIARIO });

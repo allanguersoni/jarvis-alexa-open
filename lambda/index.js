@@ -42,4 +42,6 @@ const builder = Alexa.SkillBuilders.custom()
 // No deploy SAM o ID da skill vem do template; só ela pode chamar esta Lambda.
 if (process.env.ALEXA_SKILL_ID) builder.withSkillId(process.env.ALEXA_SKILL_ID);
 
-exports.handler = builder.lambda();
+// Handler assíncrono (o formato com callback não existe mais a partir do Node 24).
+const skill = builder.create();
+exports.handler = async (event, context) => skill.invoke(event, context);

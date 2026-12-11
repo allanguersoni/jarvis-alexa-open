@@ -19,9 +19,7 @@ const progressivo = require('../lambda/services/progressiveService');
 const { envelope } = require('./helpers');
 
 function chamar(evento) {
-  return new Promise((resolve, reject) => {
-    handler(evento, {}, (err, resp) => (err ? reject(err) : resolve(resp)));
-  });
+  return handler(evento, {});
 }
 const fala = r => r.response.outputSpeech.ssml;
 

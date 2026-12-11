@@ -21,3 +21,8 @@ test('tier e contexto pessoal', () => {
   expect(selecionarRota('estratégia para minha carreira')).toMatchObject({ tier: 'inteligente', usarContextoPessoal: true });
   expect(selecionarRota('qual a capital da frança', 8).tier).toBe('inteligente');
 });
+
+test('pergunta de preço usa o modelo rápido (a cotação já vem pronta)', () => {
+  const { selecionarRota } = require('../lambda/services/routerService');
+  expect(selecionarRota('qual o preço do bitcoin').tier).toBe('rapido');
+});

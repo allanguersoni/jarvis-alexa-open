@@ -3,29 +3,31 @@
 // - usarContextoPessoal: se o prompt leva o perfil pessoal (perfil.json, opcional)
 // Os nomes dos modelos de cada tier ficam em config/settings.js.
 
+const cotacao = require('./cotacaoService');
+
 const PADROES = {
   trivial: [
     /^(oi|olá|ola|ei|hey|tudo bem|como vai|bom dia|boa tarde|boa noite)[\s!?.]*$/i,
     /^(sim|não|nao|ok|certo|entendi|obrigad[oa])[\s!?.]*$/i,
   ],
   pessoal: [
-    'arthur', 'bebê', 'bebe', 'meu filho', 'minha filha', 'criança', 'crianca',
+    'meu filho', 'minha filha', 'criança', 'crianca',
     'esposa', 'marido', 'família', 'familia',
     'estou me sentindo', 'estou ansioso', 'me sinto',
-    'legado', 'propósito', 'proposito',
-    'quero ser rico', 'independência financeira', 'independencia financeira',
+    'propósito', 'proposito',
+    'independência financeira', 'independencia financeira',
     'meu trabalho', 'minha carreira', 'meu projeto',
   ],
   tecnico: [
     'código', 'codigo', 'programar', 'bug', 'debug', 'javascript',
     'python', 'nodejs', 'php', 'sql', 'kubernetes', 'docker',
     'lambda', 'aws', 'api', 'arquitetura', 'deploy',
-    'dynamodb', 'mysql', 'redis', 'terraform', 'jmeter', 'dynatrace',
+    'dynamodb', 'mysql', 'redis', 'terraform',
   ],
   raciocinio: [
     'por que', 'porque', 'analisa', 'analise', 'compara', 'diferença entre', 'diferenca entre',
     'estratégia', 'estrategia', 'plano', 'vale a pena', 'investimento',
-    'bitcoin', 'cripto*', 'empreend*', 'saas', 'monetizar', 'devo',
+    'cripto*', 'empreend*', 'saas', 'monetizar', 'devo',
   ],
   criativo: [
     'escreve', 'escreva', 'cria', 'crie', 'criar', 'inventa',
@@ -69,7 +71,8 @@ function classificarQuery(query = '') {
 }
 
 function selecionarRota(query = '', mensagensNaSessao = 0) {
-  const categoria = classificarQuery(query);
+  // Pergunta de preço já vem com o valor pronto da cotação: o modelo rápido basta.
+  const categoria = cotacao.detectar(query) ? 'factual' : classificarQuery(query);
   let tier = TIER[categoria];
   // Pergunta longa ou conversa que já engrenou: vale o modelo mais esperto.
   const palavras = query.trim().split(/\s+/).filter(Boolean).length;
