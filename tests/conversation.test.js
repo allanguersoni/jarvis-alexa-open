@@ -111,3 +111,13 @@ test('parar encerra; cancelar com conversa muda de assunto', async () => {
   const cancelar = await chamar(envelope({ intent: 'AMAZON.CancelIntent', session: { history: [{ role: 'user', content: 'x' }] } }));
   expect(cancelar.response.shouldEndSession).toBe(false);
 });
+
+test('se a pessoa muda no meio da sessão, a memória da anterior não vaza', async () => {
+  const sessao = { memoriaId: 'amzn1.ask.person.A', memoriaCarregada: true, anteriores: [{ role: 'user', content: 'segredo da A' }], history: [{ role: 'user', content: 'x' }], turnosTotais: 3 };
+  llm.responder.mockResolvedValue({ ok: true, texto: 'Ok.' });
+  const env = envelope({ slots: { query: 'o que é dns' }, personId: 'amzn1.ask.person.B', session: sessao });
+  await chamar(env);
+  expect(memoria.carregar.mock.calls[0][0]).toBe('amzn1.ask.person.B');
+  expect(memoria.salvar.mock.calls[0][0].id).toBe('amzn1.ask.person.B');
+  expect(JSON.stringify(memoria.salvar.mock.calls[0][0].historico)).not.toContain('segredo da A');
+});

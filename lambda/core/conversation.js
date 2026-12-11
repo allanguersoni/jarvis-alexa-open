@@ -62,7 +62,18 @@ async function responderPergunta(handlerInput, pergunta, opcoes = {}) {
 
   try {
     // Memória e busca em paralelo; nenhuma das duas pode estourar o tempo da IA.
-    const id = sessao.memoriaId || idDaMemoria(requestEnvelope);
+    // A identidade vem de CADA pedido (numa Echo compartilhada, pessoas diferentes podem falar na mesma sessão).
+    // Se mudou, a memória e o histórico da sessão anterior não podem vazar para a nova pessoa.
+    const id = idDaMemoria(requestEnvelope);
+    if (sessao.memoriaId && sessao.memoriaId !== id) {
+      sessao.memoriaId = undefined;
+      sessao.memoriaCarregada = false;
+      sessao.anteriores = [];
+      sessao.history = [];
+      sessao.turnosTotais = 0;
+      sessao.ultimaConversa = undefined;
+      sessao.lastQuery = undefined;
+    }
     const carregarMemoria = sessao.memoriaCarregada
       ? Promise.resolve(null)
       : memoria.carregar(id, prazo.fatia(800, 4000));
@@ -110,7 +121,7 @@ async function responderPergunta(handlerInput, pergunta, opcoes = {}) {
       // Guarda no DynamoDB a cada resposta (o fim de sessão nem sempre chega).
       const historicoTotal = [...(sessao.anteriores || []), ...sessao.history].slice(-settings.MEMORIA_MAX_MENSAGENS);
       await memoria.salvar(
-        { id: sessao.memoriaId || id, historico: historicoTotal, turnos: (sessao.turnosTotais || 0) + 1 },
+        { id, historico: historicoTotal, turnos: (sessao.turnosTotais || 0) + 1 },
         prazo.fatia(700, 50),
       );
       sessao.turnosTotais = (sessao.turnosTotais || 0) + 1;

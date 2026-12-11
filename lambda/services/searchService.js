@@ -68,7 +68,7 @@ function detectarBusca(query) {
 function montarDork(termo) {
   for (const dork of DORKS) {
     if (dork.regex.test(termo)) {
-      logger.info('Dork aplicado', { tipo: dork.tipo, termo });
+      logger.info('Dork aplicado', { tipo: dork.tipo });
       return {
         query: termo,
         include_domains: dork.dominio,
@@ -91,7 +91,7 @@ async function buscar(termo, timeoutMs = TIMEOUT_PADRAO_MS) {
   if (!apiKey) return null;
   const dork = montarDork(termo);
 
-  logger.info('Busca iniciada', { termo, tipo: dork.tipo });
+  logger.info('Busca iniciada', { termoChars: termo.length, tipo: dork.tipo });
 
   try {
     const payload = {
@@ -120,7 +120,7 @@ async function buscar(termo, timeoutMs = TIMEOUT_PADRAO_MS) {
     const results = data.results || [];
 
     if (!answer && results.length === 0) {
-      logger.warn('Busca sem resultados', { termo });
+      logger.warn('Busca sem resultados', { termoChars: termo.length });
       return { encontrou: false, termo };
     }
 

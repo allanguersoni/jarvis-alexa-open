@@ -10,7 +10,7 @@ const EsquecerHandler = {
   },
   async handle(handlerInput) {
     const sessao = handlerInput.attributesManager.getSessionAttributes();
-    const id = sessao.memoriaId || idDaMemoria(handlerInput.requestEnvelope);
+    const id = idDaMemoria(handlerInput.requestEnvelope);
     const ok = await memoria.apagar(id);
     handlerInput.attributesManager.setSessionAttributes({ memoriaId: id, memoriaCarregada: true, anteriores: [], history: [] });
     return handlerInput.responseBuilder
