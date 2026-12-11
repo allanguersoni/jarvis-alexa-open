@@ -79,7 +79,32 @@
             "qual a diferença entre {query}",
             "como está {query}",
             "como anda {query}",
-            "como estão {query}"
+            "como estão {query}",
+            "quem está {query}",
+            "quem fala {query}",
+            "você é {query}",
+            "você tem {query}",
+            "você pode {query}",
+            "você consegue {query}",
+            "eu quero saber {query}",
+            "eu gostaria de saber {query}",
+            "eu queria saber {query}",
+            "me fale {query}",
+            "me responde {query}",
+            "responda {query}",
+            "fale sobre {query}",
+            "fale de {query}",
+            "sabe {query}",
+            "conhece {query}",
+            "existe {query}",
+            "preciso {query}",
+            "ajude {query}",
+            "me ajuda {query}",
+            "me ajude {query}",
+            "é possível {query}",
+            "dá para {query}",
+            "o que acontece {query}",
+            "o que significa {query}"
           ]
         },
         {
@@ -143,10 +168,7 @@
             "aprofunda {resposta}",
             "e sobre {resposta}",
             "explica melhor {resposta}",
-            "e então {resposta}",
-            "aí {resposta}",
-            "e depois {resposta}",
-            "então {resposta}"
+            "e então {resposta}"
           ]
         },
         {
@@ -326,9 +348,7 @@
             "eu acho que é {resposta}",
             "meu palpite é {resposta}",
             "chuto {resposta}",
-            "eu chuto {resposta}",
-            "é {resposta}",
-            "será que é {resposta}"
+            "eu chuto {resposta}"
           ]
         },
         {

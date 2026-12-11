@@ -147,3 +147,10 @@ describe('teto diário e busca na web', () => {
     expect(sistema.match(/<\/web>/g)).toHaveLength(2); // o do texto malicioso foi removido; sobra a menção do aviso + o fechamento real
   });
 });
+
+test('frase longa que caiu no ContinuarIntent por engano vira pergunta normal', async () => {
+  llm.responder.mockResolvedValue({ ok: true, texto: 'Sou o Jarvis.', provedor: 'openrouter' });
+  await chamar(envelope({ intent: 'ContinuarIntent', slots: { resposta: 'quem está falando comigo agora' } }));
+  const ultima = llm.responder.mock.calls[0][0].slice(-1)[0].content;
+  expect(ultima).toBe('quem está falando comigo agora');
+});

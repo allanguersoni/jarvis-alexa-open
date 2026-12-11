@@ -23,6 +23,9 @@ const ContinuarHandler = {
     if (historia) {
       return responderPergunta(handlerInput, resposta ? `A criança sugeriu: ${resposta}. Continue a história a partir disso.` : 'Continue a história.');
     }
+    // Frase longa não é um "tópico": a Alexa a encaixou aqui por engano, então trata como pergunta normal.
+    const longa = resposta.split(/\s+/).filter(Boolean).length > 4;
+    if (resposta && (longa || !temConversa)) return responderPergunta(handlerInput, resposta);
     const pergunta = resposta ? `Me conta mais sobre ${resposta}.` : 'Continue de onde parou, com o próximo ponto.';
     return responderPergunta(handlerInput, pergunta);
   },
