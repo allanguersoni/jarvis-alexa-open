@@ -2,7 +2,7 @@ jest.mock('../lambda/services/llmService', () => {
   const real = jest.requireActual('../lambda/services/llmService');
   return { ...real, responder: jest.fn() };
 });
-jest.mock('../lambda/services/memoryService', () => ({ carregar: jest.fn(), salvar: jest.fn(), apagar: jest.fn() }));
+jest.mock('../lambda/services/memoryService', () => ({ carregar: jest.fn(), salvar: jest.fn(), apagar: jest.fn(), registrarUso: jest.fn() }));
 jest.mock('../lambda/services/searchService', () => {
   const real = jest.requireActual('../lambda/services/searchService');
   return { ...real, buscar: jest.fn() };
@@ -30,6 +30,7 @@ beforeEach(() => {
   memoria.carregar.mockResolvedValue({ id: 'amzn1.ask.account.USUARIO', historico: [], turnos: 0, atualizadoEm: null });
   memoria.salvar.mockResolvedValue(true);
   memoria.apagar.mockResolvedValue(true);
+  memoria.registrarUso.mockResolvedValue(1);
   busca.buscar.mockResolvedValue(null);
 });
 
@@ -123,21 +124,20 @@ test('se a pessoa muda no meio da sessão, a memória da anterior não vaza', as
 });
 
 describe('teto diário e busca na web', () => {
-  const hojeSP = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-
-  test('passou do limite do dia: não chama a IA', async () => {
-    memoria.carregar.mockResolvedValue({ id: 'x', historico: [], turnos: 0, atualizadoEm: null, dia: hojeSP, usoDia: 150 });
-    const r = await chamar(envelope({ slots: { query: 'o que é dns' } }));
+  test('passou do limite do dia: não chama a IA nem a busca paga', async () => {
+    memoria.registrarUso.mockResolvedValue(151);
+    const r = await chamar(envelope({ slots: { query: 'pesquisa dólar' }, intent: 'BuscarIntent' }));
     expect(llm.responder).not.toHaveBeenCalled();
+    expect(busca.buscar).not.toHaveBeenCalled();
     expect(fala(r)).toMatch(/amanhã/);
   });
 
-  test('em outro dia o contador zera e a resposta segue', async () => {
-    memoria.carregar.mockResolvedValue({ id: 'x', historico: [], turnos: 0, atualizadoEm: null, dia: '2000-01-01', usoDia: 999 });
+  test('se o contador falhar, vale um teto por sessão e a conversa segue', async () => {
+    memoria.registrarUso.mockResolvedValue(null);
     llm.responder.mockResolvedValue({ ok: true, texto: 'Ok.' });
-    await chamar(envelope({ slots: { query: 'o que é dns' } }));
+    const r = await chamar(envelope({ slots: { query: 'o que é dns' } }));
     expect(llm.responder).toHaveBeenCalledTimes(1);
-    expect(memoria.salvar.mock.calls[0][0]).toMatchObject({ dia: hojeSP, usoDia: 1 });
+    expect(r.sessionAttributes.usoSessao).toBe(1);
   });
 
   test('resultado da web vai isolado em <web> e com aviso contra instruções', async () => {

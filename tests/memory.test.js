@@ -4,6 +4,7 @@ const lib = {
   GetCommand: function G(i) { this.tipo = 'get'; this.input = i; },
   PutCommand: function P(i) { this.tipo = 'put'; this.input = i; },
   DeleteCommand: function D(i) { this.tipo = 'del'; this.input = i; },
+  UpdateCommand: function U(i) { this.tipo = 'upd'; this.input = i; },
 };
 
 afterEach(() => { delete process.env.DYNAMODB_PERSISTENCE_TABLE_NAME; delete process.env.MEMORY_TABLE; });
@@ -34,4 +35,20 @@ test('DynamoDB lento não trava a conversa', async () => {
   const m = await memoria.carregar('id1', 150);
   expect(Date.now() - inicio).toBeLessThan(1000);
   expect(m.historico).toEqual([]);
+});
+
+test('contador de uso: registro próprio, incremento atômico, e apagar a memória não o toca', async () => {
+  process.env.MEMORY_TABLE = 't';
+  const send = jest.fn(async () => ({ Attributes: { n: 7 } }));
+  memoria._usarCliente({ send }, lib);
+  expect(await memoria.registrarUso('p1', '2026-12-11')).toBe(7);
+  const cmd = send.mock.calls[0][0].input;
+  expect(cmd.Key.id).toBe('uso#p1#2026-12-11');
+  expect(cmd.UpdateExpression).toMatch(/ADD n/);
+  await memoria.apagar('p1');
+  expect(send.mock.calls[1][0].input.Key.id).toBe('p1');
+});
+
+test('contador de uso sem banco devolve null (quem chama usa a reserva)', async () => {
+  expect(await memoria.registrarUso('p1', '2026-12-11')).toBeNull();
 });

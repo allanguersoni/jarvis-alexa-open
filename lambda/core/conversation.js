@@ -77,16 +77,26 @@ async function responderPergunta(handlerInput, pergunta, opcoes = {}) {
       sessao.turnosTotais = 0;
       sessao.ultimaConversa = undefined;
       sessao.lastQuery = undefined;
-      sessao.dia = undefined;
-      sessao.usoDia = 0;
+      sessao.usoSessao = 0;
     }
-    const carregarMemoria = sessao.memoriaCarregada
-      ? Promise.resolve(null)
-      : memoria.carregar(id, prazo.fatia(800, 4000));
-    const buscar = opcoes.termoBusca
-      ? busca.buscar(opcoes.termoBusca, prazo.fatia(2500, 3500))
-      : Promise.resolve(null);
-    const [mem, resultadoBusca] = await Promise.all([carregarMemoria, buscar]);
+    const mem = sessao.memoriaCarregada ? null : await memoria.carregar(id, prazo.fatia(800, 4000));
+
+    // Teto diário por pessoa, ANTES de qualquer chamada paga (busca ou IA). O contador é atômico e fica
+    // fora da memória (apagar a conversa não zera). Se o banco falhar, vale um teto por sessão.
+    const usoHoje = await memoria.registrarUso(id, dataDeHoje(), prazo.fatia(500, 50));
+    const uso = usoHoje !== null ? usoHoje : (sessao.usoSessao = (sessao.usoSessao || 0) + 1);
+    if (uso > settings.LIMITE_DIARIO) {
+      logger.warn('Limite diário atingido', { limite: settings.LIMITE_DIARIO });
+      attributesManager.setSessionAttributes(sessao);
+      return handlerInput.responseBuilder
+        .speak('Hoje já respondi muitas perguntas e vou descansar um pouco. Podemos continuar amanhã.')
+        .withShouldEndSession(true)
+        .getResponse();
+    }
+
+    const resultadoBusca = opcoes.termoBusca
+      ? await busca.buscar(opcoes.termoBusca, prazo.fatia(2500, 3500))
+      : null;
 
     if (mem) {
       sessao.memoriaId = id;
@@ -94,20 +104,6 @@ async function responderPergunta(handlerInput, pergunta, opcoes = {}) {
       sessao.anteriores = mem.historico.slice(-settings.MEMORIA_NO_PROMPT);
       sessao.turnosTotais = mem.turnos || 0;
       sessao.ultimaConversa = mem.atualizadoEm;
-      sessao.dia = mem.dia;
-      sessao.usoDia = mem.usoDia || 0;
-    }
-
-    // Teto diário por pessoa (a data usa o fuso configurado).
-    const hoje = dataDeHoje();
-    if (sessao.dia !== hoje) { sessao.dia = hoje; sessao.usoDia = 0; }
-    if (sessao.usoDia >= settings.LIMITE_DIARIO) {
-      logger.warn('Limite diário atingido', { limite: settings.LIMITE_DIARIO });
-      attributesManager.setSessionAttributes(sessao);
-      return handlerInput.responseBuilder
-        .speak('Hoje já respondi muitas perguntas e vou descansar um pouco. Podemos continuar amanhã.')
-        .withShouldEndSession(true)
-        .getResponse();
     }
 
     const extras = [agoraPorExtenso()];
@@ -141,11 +137,10 @@ async function responderPergunta(handlerInput, pergunta, opcoes = {}) {
       // Guarda no DynamoDB a cada resposta (o fim de sessão nem sempre chega).
       const historicoTotal = [...(sessao.anteriores || []), ...sessao.history].slice(-settings.MEMORIA_MAX_MENSAGENS);
       await memoria.salvar(
-        { id, historico: historicoTotal, turnos: (sessao.turnosTotais || 0) + 1, dia: sessao.dia, usoDia: (sessao.usoDia || 0) + 1 },
+        { id, historico: historicoTotal, turnos: (sessao.turnosTotais || 0) + 1 },
         prazo.fatia(700, 50),
       );
       sessao.turnosTotais = (sessao.turnosTotais || 0) + 1;
-      sessao.usoDia = (sessao.usoDia || 0) + 1;
     } else {
       fala = llm.mensagemDeErro(resultado.erro);
       logger.error('Sem resposta da IA', { erro: resultado.erro, decorridoMs: prazo.decorrido() });

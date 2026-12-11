@@ -46,8 +46,6 @@ async function carregar(id, timeoutMs = 800) {
       historico: Array.isArray(item.historico) ? item.historico : [],
       turnos: item.turnos || 0,
       atualizadoEm: item.atualizadoEm || null,
-      dia: item.dia || null,
-      usoDia: item.usoDia || 0,
     };
   } catch (err) {
     logger.warn('Memória: falha ao carregar', { erro: err.code || err.name });
@@ -63,8 +61,6 @@ async function salvar(memoria, timeoutMs = 700) {
     id: memoria.id,
     historico: (memoria.historico || []).slice(-settings.MEMORIA_MAX_MENSAGENS),
     turnos: memoria.turnos || 0,
-    dia: memoria.dia || null,
-    usoDia: memoria.usoDia || 0,
     atualizadoEm: new Date(agora).toISOString(),
     ttl: Math.floor(agora / 1000) + settings.MEMORIA_DIAS * 24 * 3600,
   };
@@ -75,6 +71,29 @@ async function salvar(memoria, timeoutMs = 700) {
   } catch (err) {
     logger.warn('Memória: falha ao salvar', { erro: err.code || err.name });
     return false;
+  }
+}
+
+// Contador diário de uso: registro PRÓPRIO (chave "uso#<id>#<dia>") e incremento atômico no banco.
+// Fica separado da memória de propósito: "esquece tudo" apaga a conversa, mas não zera o teto do dia.
+// Devolve o total do dia, ou null se o banco não estiver disponível (quem chama decide a reserva).
+async function registrarUso(id, dia, timeoutMs = 500) {
+  const tabela = nomeTabela();
+  if (!tabela || !id || timeoutMs < 100) return null;
+  try {
+    const db = cliente();
+    const resp = await comTimeout(db.send(new comandos.UpdateCommand({
+      TableName: tabela,
+      Key: { id: `uso#${id}#${dia}` },
+      UpdateExpression: 'ADD n :um SET #t = if_not_exists(#t, :ttl)',
+      ExpressionAttributeNames: { '#t': 'ttl' },
+      ExpressionAttributeValues: { ':um': 1, ':ttl': Math.floor(Date.now() / 1000) + 2 * 24 * 3600 },
+      ReturnValues: 'UPDATED_NEW',
+    })), timeoutMs, 'DynamoDB uso');
+    return (resp.Attributes && resp.Attributes.n) || null;
+  } catch (err) {
+    logger.warn('Memória: falha ao registrar uso', { erro: err.code || err.name });
+    return null;
   }
 }
 
@@ -96,4 +115,4 @@ function _usarCliente(fake, libFake) {
   comandos = libFake;
 }
 
-module.exports = { carregar, salvar, apagar, nomeTabela, _usarCliente };
+module.exports = { carregar, salvar, apagar, registrarUso, nomeTabela, _usarCliente };
