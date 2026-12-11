@@ -1,6 +1,6 @@
 # Jarvis — o seu assistente de IA na Alexa
 
-Transforme o seu Echo (ou o app da Alexa no celular) em um assistente com inteligência artificial de verdade, em português. Você diz **"Alexa, abrir Jarvis"**, faz a pergunta, e a resposta vem em voz, em poucos segundos.
+Transforme o seu Echo (ou o app da Alexa no celular) em um assistente com inteligência artificial de verdade, em português. Você diz **"Alexa, abrir meu Jarvis"**, faz a pergunta, e a resposta vem em voz, em poucos segundos.
 
 - **Você escolhe a IA:** OpenRouter, DeepSeek, Groq, Google Gemini, OpenAI, Claude ou Mistral. Use uma só ou várias: se uma falhar, o Jarvis tenta a próxima.
 - **Lembra da conversa:** guarda as últimas trocas e entende "continua".
@@ -69,17 +69,17 @@ Em **Code → Import Code**, escolha `dist/jarvis-lambda.zip`, marque **todos** 
 
 ### 5. Teste
 
-Na aba **Test**, mude *Off* para **Development** e digite `abrir jarvis`. Depois pergunte qualquer coisa:
+Na aba **Test**, mude *Off* para **Development** e digite `abrir meu jarvis`. Depois pergunte qualquer coisa:
 
 ```
-você:   abrir jarvis
+você:   abrir meu jarvis
 jarvis: Jarvis ativo. Como posso ajudar?
-você:   perguntar ao jarvis o que é computação quântica
+você:   perguntar ao meu jarvis o que é computação quântica
 jarvis: A computação quântica utiliza estados quânticos para realizar cálculos
         complexos com uma velocidade impressionante. [...] Quer que eu pesquise mais?
 ```
 
-**No Echo ou no celular:** abra o app **Amazon Alexa** com a mesma conta, toque no ícone da Alexa e diga "Alexa, abrir Jarvis". A skill em teste também aparece em *Mais → Skills e jogos → Suas skills → Desenvolvimento*.
+**No Echo ou no celular:** abra o app **Amazon Alexa** com a mesma conta, toque no ícone da Alexa e diga "Alexa, abrir meu Jarvis". A skill em teste também aparece em *Mais → Skills e jogos → Suas skills → Desenvolvimento*.
 
 ## Escolha a sua IA
 
@@ -108,15 +108,15 @@ Coloque **quantas quiser** em `lambda/config/secrets.json` (o instalador faz iss
 
 | Você diz | O que acontece |
 |---|---|
-| "Alexa, abrir Jarvis" | Abre a conversa |
-| "Alexa, pergunte ao Jarvis o que é DNS" | Pergunta direta |
+| "Alexa, abrir meu Jarvis" | Abre a conversa |
+| "Alexa, pergunte ao meu Jarvis o que é DNS" | Pergunta direta |
 | "pesquisa o preço do dólar" | Busca na web (precisa da chave Tavily) |
 | "continua" | Segue o assunto |
 | "esquece tudo" | Apaga a memória |
 | "pare" | Encerra |
 
 > **"Ativar Jarvis"?** O verbo ("abrir", "iniciar") é da Alexa, não do projeto. Em pt-BR, "abrir" funciona de forma confiável.
-> **Nome de invocação:** o padrão é `jarvis` (uma palavra). Serve para uso pessoal em modo de teste. Para **publicar** a skill na loja, a Amazon costuma exigir duas palavras; troque `invocationName` em `skill-package/interactionModels/custom/pt-BR.json`.
+> **Nome de invocação:** o padrão é `meu jarvis` (duas palavras, como a Amazon exige para publicar). Nomes de uma palavra só, como `jarvis`, podem colidir com skills ou rotinas que já existem e não abrir a sua. Para trocar, edite `invocationName` em `skill-package/interactionModels/custom/pt-BR.json`, salve e rode **Build skill** de novo.
 
 ## Segurança das suas chaves
 

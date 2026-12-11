@@ -2,7 +2,7 @@ const Alexa = require('ask-sdk-core');
 const { responderPergunta } = require('../core/conversation');
 const { detectarBusca } = require('../services/searchService');
 
-// "Alexa, pergunte ao jarvis {query}" e as frases do AskIntent.
+// "Alexa, pergunte ao meu jarvis {query}" e as frases do AskIntent.
 const AskHandler = {
   canHandle(handlerInput) {
     return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest'
