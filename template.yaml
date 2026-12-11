@@ -1,0 +1,86 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Projeto Jarvis v2 - Alexa Skill com IA (vários provedores)
+  Stack: Node.js 22 + Lambda + DynamoDB (memória) + SSM (chaves)
+  Alternativa sem conta AWS: skill Alexa-hosted (ver README.md)
+
+Parameters:
+  AlexaSkillId:
+    Type: String
+    Description: "Skill ID do Alexa Developer Console (amzn1.ask.skill.XXX)"
+
+  Environment:
+    Type: String
+    Default: "dev"
+    AllowedValues: ["dev", "prod"]
+    Description: "Ambiente de deploy"
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Timeout: 8
+    MemorySize: 512
+    Environment:
+      Variables:
+        ENVIRONMENT: !Ref Environment
+        MEMORY_TABLE: !Ref MemoryTable
+        ALEXA_SKILL_ID: !Ref AlexaSkillId
+        USE_SSM: "1"
+
+Resources:
+
+  JarvisFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "jarvis-function-${Environment}"
+      CodeUri: lambda/
+      Handler: index.handler
+      Description: "Jarvis v2 - handler da Alexa Skill"
+
+      Events:
+        AlexaSkillEvent:
+          Type: AlexaSkill
+          Properties:
+            SkillId: !Ref AlexaSkillId
+
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MemoryTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ssm:GetParameter
+              Resource:
+                - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/jarvis/*"
+
+  # Memória: uma linha por pessoa (chave "id"), apagada sozinha após 180 dias sem uso.
+  MemoryTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "jarvis-memory-${Environment}"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  JarvisLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/jarvis-function-${Environment}"
+      RetentionInDays: 14
+
+Outputs:
+  JarvisFunctionArn:
+    Description: "ARN da Lambda - colar em Endpoint no Alexa Developer Console"
+    Value: !GetAtt JarvisFunction.Arn
+
+  MemoryTableName:
+    Description: "Tabela da memória do Jarvis"
+    Value: !Ref MemoryTable

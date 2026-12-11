@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "session": {
+    "new": true,
+    "sessionId": "test-session-001",
+    "application": { "applicationId": "amzn1.ask.skill.test" },
+    "user": { "userId": "test-user-123" }
+  },
+  "context": {
+    "System": {
+      "application": { "applicationId": "amzn1.ask.skill.test" },
+      "user": { "userId": "test-user-123" },
+      "device": { "deviceId": "test-device" }
+    }
+  },
+  "request": {
+    "type": "LaunchRequest",
+    "requestId": "test-request-001",
+    "locale": "pt-BR",
+    "timestamp": "2026-01-01T00:00:00Z"
+  }
+}

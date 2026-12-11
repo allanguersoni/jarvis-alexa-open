@@ -1,0 +1,27 @@
+# Secrets — NUNCA commitar
+.env
+.env.*
+events/env-vars.json
+
+# AWS
+.aws-sam/
+samconfig.toml
+
+# Node
+node_modules/
+src/node_modules/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+references/
+
+# Jarvis v2
+lambda/node_modules/
+lambda/config/secrets.json
+lambda/config/perfil.json
+dist/

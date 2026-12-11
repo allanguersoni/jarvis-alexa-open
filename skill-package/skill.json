@@ -1,0 +1,32 @@
+{
+  "manifest": {
+    "publishingInformation": {
+      "locales": {
+        "pt-BR": {
+          "name": "Jarvis",
+          "summary": "Assistente pessoal com inteligência artificial.",
+          "description": "Jarvis responde perguntas com IA (OpenRouter ou DeepSeek), pesquisa na web e lembra das últimas conversas.",
+          "examplePhrases": [
+            "Alexa, abrir jarvis",
+            "Alexa, pergunte ao jarvis o que é computação quântica",
+            "Alexa, peça ao jarvis pesquisa o preço do dólar"
+          ],
+          "keywords": [
+            "jarvis",
+            "ia",
+            "assistente"
+          ]
+        }
+      },
+      "isAvailableWorldwide": false,
+      "distributionCountries": [
+        "BR"
+      ],
+      "category": "PRODUCTIVITY"
+    },
+    "apis": {
+      "custom": {}
+    },
+    "manifestVersion": "1.0"
+  }
+}

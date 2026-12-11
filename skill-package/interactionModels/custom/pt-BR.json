@@ -1,0 +1,206 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "jarvis",
+      "intents": [
+        {
+          "name": "AskIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "pergunta {query}",
+            "perguntar {query}",
+            "quero saber {query}",
+            "me diz {query}",
+            "me diga {query}",
+            "responde {query}",
+            "me explica {query}",
+            "explica {query}",
+            "como funciona {query}",
+            "o que é {query}",
+            "o que são {query}",
+            "qual é {query}",
+            "qual a {query}",
+            "qual o {query}",
+            "quais são {query}",
+            "quem é {query}",
+            "quem foi {query}",
+            "quando foi {query}",
+            "quando é {query}",
+            "onde fica {query}",
+            "por que {query}",
+            "quanto é {query}",
+            "quanto custa {query}",
+            "me conta sobre {query}",
+            "fala sobre {query}",
+            "me fala sobre {query}",
+            "me ajuda com {query}",
+            "me ajuda a {query}",
+            "tenho uma dúvida sobre {query}",
+            "preciso saber {query}",
+            "pode me dizer {query}",
+            "o que você acha de {query}",
+            "como faço para {query}",
+            "como fazer {query}",
+            "como eu {query}",
+            "me dá uma dica de {query}",
+            "me dá ideias de {query}",
+            "escreve {query}",
+            "cria {query}",
+            "inventa {query}",
+            "traduz {query}",
+            "como se diz {query}",
+            "me ensina {query}",
+            "resume {query}",
+            "compara {query}",
+            "calcula {query}",
+            "quero conversar sobre {query}",
+            "vamos falar de {query}",
+            "receita de {query}"
+          ]
+        },
+        {
+          "name": "BuscarIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "pesquisa {query}",
+            "pesquise {query}",
+            "pesquisar {query}",
+            "busca {query}",
+            "busque {query}",
+            "buscar {query}",
+            "procura {query}",
+            "procure {query}",
+            "procurar {query}",
+            "pesquisa na internet {query}",
+            "busca na internet {query}",
+            "pesquisa sobre {query}",
+            "notícias de {query}",
+            "notícias sobre {query}",
+            "últimas notícias de {query}",
+            "cotação do {query}",
+            "cotação da {query}",
+            "preço do {query}",
+            "preço da {query}",
+            "resultado do {query}"
+          ]
+        },
+        {
+          "name": "ContinuarIntent",
+          "slots": [
+            {
+              "name": "resposta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "continua",
+            "continue",
+            "pode continuar",
+            "continua por favor",
+            "segue",
+            "e depois",
+            "próximo",
+            "próximo passo",
+            "fala mais",
+            "me fala mais",
+            "mais detalhes",
+            "quero saber mais",
+            "explica melhor",
+            "sim continua",
+            "sim pode continuar",
+            "e aí",
+            "quero saber mais sobre {resposta}",
+            "me conta mais sobre {resposta}",
+            "aprofunda {resposta}",
+            "e sobre {resposta}",
+            "explica melhor {resposta}"
+          ]
+        },
+        {
+          "name": "EsquecerIntent",
+          "slots": [],
+          "samples": [
+            "esquece tudo",
+            "esqueça tudo",
+            "apaga minha memória",
+            "apaga a memória",
+            "limpa a memória",
+            "limpa minha memória",
+            "esquece nossas conversas",
+            "esquece nossa conversa",
+            "começa do zero",
+            "começar do zero",
+            "zera a memória"
+          ]
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": [
+            "ajuda",
+            "me ajuda",
+            "o que você faz",
+            "o que você sabe fazer",
+            "como funciona o jarvis"
+          ]
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": [
+            "para",
+            "pare",
+            "parar",
+            "chega",
+            "encerra",
+            "encerrar",
+            "sair",
+            "tchau",
+            "até logo",
+            "até mais",
+            "obrigado",
+            "obrigado jarvis",
+            "pode parar",
+            "pode sair",
+            "desligar",
+            "desliga",
+            "fechar",
+            "fecha",
+            "quero sair",
+            "quero parar"
+          ]
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": [
+            "cancelar",
+            "cancela",
+            "esquece isso",
+            "deixa pra lá",
+            "não quero mais",
+            "para com isso",
+            "muda de assunto",
+            "outro assunto"
+          ]
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        }
+      ],
+      "types": []
+    }
+  }
+}

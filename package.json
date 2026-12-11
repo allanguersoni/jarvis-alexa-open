@@ -1,0 +1,27 @@
+{
+  "name": "jarvis-alexa",
+  "version": "2.0.0",
+  "description": "Jarvis: skill Alexa com IA. Código da Lambda em lambda/, modelo de voz em skill-package/.",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "postinstall": "npm --prefix lambda install --no-audit --no-fund",
+    "test": "jest",
+    "install:jarvis": "bash scripts/instalar.sh",
+    "pack:hosted": "bash scripts/pack-hosted.sh",
+    "deploy:sam": "bash scripts/deploy-sam.sh"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/tests"
+    ],
+    "moduleDirectories": [
+      "node_modules",
+      "<rootDir>/lambda/node_modules"
+    ]
+  }
+}

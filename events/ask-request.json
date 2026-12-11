@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "session": {
+    "new": false,
+    "sessionId": "test-session-001",
+    "application": { "applicationId": "amzn1.ask.skill.test" },
+    "user": { "userId": "test-user-123" }
+  },
+  "context": {
+    "System": {
+      "application": { "applicationId": "amzn1.ask.skill.test" },
+      "user": { "userId": "test-user-123" },
+      "device": { "deviceId": "test-device" }
+    }
+  },
+  "request": {
+    "type": "IntentRequest",
+    "requestId": "test-request-002",
+    "locale": "pt-BR",
+    "timestamp": "2026-01-01T00:00:00Z",
+    "intent": {
+      "name": "AskIntent",
+      "slots": {
+        "query": {
+          "name": "query",
+          "value": "qual é a capital do Brasil?"
+        }
+      }
+    }
+  }
+}
