@@ -8,6 +8,7 @@ const esquecerHandler = require('./handlers/esquecerHandler');
 const helpHandler = require('./handlers/helpHandler');
 const cancelStopHandler = require('./handlers/cancelStopHandler');
 const fallbackHandler = require('./handlers/fallbackHandler');
+const recursosHandlers = require('./handlers/recursosHandlers');
 const sessionEndHandler = require('./handlers/sessionEndHandler');
 const errorHandler = require('./handlers/errorHandler');
 
@@ -24,6 +25,7 @@ const LogDoPedido = {
 const builder = Alexa.SkillBuilders.custom()
   .addRequestHandlers(
     launchHandler,
+    ...recursosHandlers,
     askHandler,
     buscarHandler,
     continuarHandler,

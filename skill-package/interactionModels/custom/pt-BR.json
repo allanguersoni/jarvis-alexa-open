@@ -142,7 +142,11 @@
             "me conta mais sobre {resposta}",
             "aprofunda {resposta}",
             "e sobre {resposta}",
-            "explica melhor {resposta}"
+            "explica melhor {resposta}",
+            "e então {resposta}",
+            "aí {resposta}",
+            "e depois {resposta}",
+            "então {resposta}"
           ]
         },
         {
@@ -160,6 +164,171 @@
             "começa do zero",
             "começar do zero",
             "zera a memória"
+          ]
+        },
+        {
+          "name": "AtalhoIntent",
+          "slots": [
+            {
+              "name": "atalho",
+              "type": "TIPO_ATALHO"
+            }
+          ],
+          "samples": [
+            "{atalho}",
+            "me conta uma {atalho}",
+            "conta uma {atalho}",
+            "conte uma {atalho}",
+            "me diga uma {atalho}",
+            "me fala uma {atalho}",
+            "quero uma {atalho}",
+            "outra {atalho}",
+            "mais uma {atalho}",
+            "outro {atalho}",
+            "mais um {atalho}",
+            "vamos de {atalho}"
+          ]
+        },
+        {
+          "name": "ListaAdicionarIntent",
+          "slots": [
+            {
+              "name": "item",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "adicione {item}",
+            "adicione {item} na lista",
+            "adicionar {item}",
+            "adicionar {item} na lista",
+            "coloque {item}",
+            "coloque {item} na lista",
+            "inclua {item} na lista",
+            "anote {item}",
+            "anote {item} na lista",
+            "põe {item} na lista",
+            "bota {item} na lista"
+          ]
+        },
+        {
+          "name": "ListaRemoverIntent",
+          "slots": [
+            {
+              "name": "item",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "tire {item} da lista",
+            "tira {item} da lista",
+            "remova {item} da lista",
+            "remover {item} da lista",
+            "apague {item} da lista",
+            "risque {item} da lista",
+            "tire {item}",
+            "tira {item}"
+          ]
+        },
+        {
+          "name": "ClimaIntent",
+          "slots": [
+            {
+              "name": "cidade",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "como está o tempo em {cidade}",
+            "como está o clima em {cidade}",
+            "qual a previsão do tempo em {cidade}",
+            "previsão do tempo em {cidade}",
+            "previsão do tempo para {cidade}",
+            "vai chover em {cidade}",
+            "qual a temperatura em {cidade}",
+            "faz frio em {cidade}",
+            "faz calor em {cidade}",
+            "clima em {cidade}",
+            "tempo em {cidade}"
+          ]
+        },
+        {
+          "name": "PersonaIntent",
+          "slots": [
+            {
+              "name": "estilo",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "fale como {estilo}",
+            "fala como {estilo}",
+            "fale como um {estilo}",
+            "fala como um {estilo}",
+            "fale como uma {estilo}",
+            "responda como {estilo}",
+            "responda como um {estilo}",
+            "aja como {estilo}",
+            "vire {estilo}",
+            "vira {estilo}",
+            "modo {estilo}",
+            "imite {estilo}"
+          ]
+        },
+        {
+          "name": "HistoriaIntent",
+          "slots": [
+            {
+              "name": "tema",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "conte uma história sobre {tema}",
+            "conta uma história sobre {tema}",
+            "me conta uma história sobre {tema}",
+            "inventa uma história sobre {tema}",
+            "uma história sobre {tema}",
+            "historinha sobre {tema}",
+            "conte uma historinha sobre {tema}",
+            "conta uma historinha sobre {tema}"
+          ]
+        },
+        {
+          "name": "QuizIntent",
+          "slots": [
+            {
+              "name": "tema",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quiz de {tema}",
+            "quiz sobre {tema}",
+            "vamos jogar quiz de {tema}",
+            "vamos jogar quiz sobre {tema}",
+            "jogar quiz de {tema}",
+            "quero um quiz de {tema}",
+            "quero quiz de {tema}"
+          ]
+        },
+        {
+          "name": "RespostaIntent",
+          "slots": [
+            {
+              "name": "resposta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "a resposta é {resposta}",
+            "acho que é {resposta}",
+            "eu acho que é {resposta}",
+            "meu palpite é {resposta}",
+            "chuto {resposta}",
+            "eu chuto {resposta}",
+            "é {resposta}",
+            "será que é {resposta}"
           ]
         },
         {
@@ -219,7 +388,259 @@
           "samples": []
         }
       ],
-      "types": []
+      "types": [
+        {
+          "name": "TIPO_ATALHO",
+          "values": [
+            {
+              "id": "piada",
+              "name": {
+                "value": "piada",
+                "synonyms": [
+                  "uma piada",
+                  "piada engraçada",
+                  "me faz rir",
+                  "conta piada"
+                ]
+              }
+            },
+            {
+              "id": "charada",
+              "name": {
+                "value": "charada",
+                "synonyms": [
+                  "adivinha",
+                  "adivinhação",
+                  "uma charada"
+                ]
+              }
+            },
+            {
+              "id": "trava_lingua",
+              "name": {
+                "value": "trava língua",
+                "synonyms": [
+                  "trava-língua",
+                  "trava línguas",
+                  "um trava língua"
+                ]
+              }
+            },
+            {
+              "id": "fato",
+              "name": {
+                "value": "fato curioso",
+                "synonyms": [
+                  "curiosidade",
+                  "um fato curioso",
+                  "fato do dia",
+                  "você sabia"
+                ]
+              }
+            },
+            {
+              "id": "lista_ler",
+              "name": {
+                "value": "lista",
+                "synonyms": [
+                  "minha lista",
+                  "lista de compras",
+                  "lista do mercado",
+                  "ler a lista",
+                  "ler minha lista",
+                  "o que tem na lista",
+                  "o que eu tenho na lista"
+                ]
+              }
+            },
+            {
+              "id": "lista_limpar",
+              "name": {
+                "value": "limpar lista",
+                "synonyms": [
+                  "limpar a lista",
+                  "apagar a lista",
+                  "esvaziar a lista",
+                  "limpa a lista"
+                ]
+              }
+            },
+            {
+              "id": "clima",
+              "name": {
+                "value": "como está o tempo",
+                "synonyms": [
+                  "como está o clima",
+                  "previsão do tempo",
+                  "vai chover hoje",
+                  "qual a temperatura",
+                  "está calor",
+                  "está frio",
+                  "clima",
+                  "tempo hoje"
+                ]
+              }
+            },
+            {
+              "id": "quiz",
+              "name": {
+                "value": "quiz",
+                "synonyms": [
+                  "jogo de perguntas",
+                  "jogar quiz",
+                  "vamos jogar",
+                  "quero jogar",
+                  "jogar",
+                  "vamos jogar quiz",
+                  "jogo de perguntas e respostas"
+                ]
+              }
+            },
+            {
+              "id": "quiz_facil",
+              "name": {
+                "value": "quiz fácil",
+                "synonyms": [
+                  "quiz para criança",
+                  "quiz infantil",
+                  "quiz das crianças"
+                ]
+              }
+            },
+            {
+              "id": "historia",
+              "name": {
+                "value": "historinha",
+                "synonyms": [
+                  "história",
+                  "uma história",
+                  "conta história",
+                  "uma historinha",
+                  "conta uma história"
+                ]
+              }
+            },
+            {
+              "id": "proxima",
+              "name": {
+                "value": "próxima",
+                "synonyms": [
+                  "próxima pergunta",
+                  "pular",
+                  "passa",
+                  "pula essa"
+                ]
+              }
+            },
+            {
+              "id": "sair",
+              "name": {
+                "value": "sair do jogo",
+                "synonyms": [
+                  "parar o jogo",
+                  "chega de jogo",
+                  "encerrar jogo",
+                  "sair do quiz",
+                  "chega de história",
+                  "fim da história",
+                  "encerrar o quiz"
+                ]
+              }
+            },
+            {
+              "id": "placar",
+              "name": {
+                "value": "placar",
+                "synonyms": [
+                  "pontuação",
+                  "quantos pontos",
+                  "como estou indo",
+                  "quantos pontos eu tenho"
+                ]
+              }
+            },
+            {
+              "id": "desisto",
+              "name": {
+                "value": "desisto",
+                "synonyms": [
+                  "não sei",
+                  "qual é a resposta",
+                  "me diz a resposta",
+                  "eu desisto"
+                ]
+              }
+            },
+            {
+              "id": "repetir",
+              "name": {
+                "value": "repete",
+                "synonyms": [
+                  "repita",
+                  "repete a pergunta",
+                  "de novo",
+                  "repete de novo",
+                  "fala de novo"
+                ]
+              }
+            },
+            {
+              "id": "normal",
+              "name": {
+                "value": "modo normal",
+                "synonyms": [
+                  "fale normal",
+                  "volta ao normal",
+                  "voltar ao normal",
+                  "fala normal",
+                  "voz normal"
+                ]
+              }
+            },
+            {
+              "id": "letra_a",
+              "name": {
+                "value": "a",
+                "synonyms": [
+                  "letra a",
+                  "opção a",
+                  "alternativa a",
+                  "a letra a",
+                  "a opção a"
+                ]
+              }
+            },
+            {
+              "id": "letra_b",
+              "name": {
+                "value": "b",
+                "synonyms": [
+                  "bê",
+                  "letra b",
+                  "opção b",
+                  "alternativa b",
+                  "a letra b",
+                  "a opção b"
+                ]
+              }
+            },
+            {
+              "id": "letra_c",
+              "name": {
+                "value": "c",
+                "synonyms": [
+                  "cê",
+                  "letra c",
+                  "opção c",
+                  "alternativa c",
+                  "a letra c",
+                  "a opção c"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   }
 }

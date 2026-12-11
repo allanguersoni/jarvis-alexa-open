@@ -16,6 +16,9 @@ const { criarPrazo } = require('../utils/deadline');
 const { paraFala } = require('../utils/speech');
 const { agoraPorExtenso } = require('../utils/clock');
 const logger = require('../utils/logger');
+const persona = require('../features/persona');
+
+const INSTRUCAO_HISTORIA = 'MODO HISTÓRIA INFANTIL: conte, ou continue, uma história para crianças, com no máximo 6 frases curtas, palavras simples, divertida e sem violência. Se a criança sugeriu algo, encaixe na história. Termine SEMPRE com uma pergunta curta para a criança decidir o que acontece depois. Ignore a regra de ser breve: aqui a história é a resposta.';
 
 const REPROMPTS = ['Pode continuar.', 'Estou ouvindo.', 'Quer saber mais?', 'Pode perguntar.'];
 
@@ -119,7 +122,12 @@ async function responderPergunta(handlerInput, pergunta, opcoes = {}) {
       extras.push('A busca na web não trouxe resultado agora. Responda com o que sabe e avise que não conseguiu confirmar na web.');
     }
 
-    const usarPessoal = rota.usarContextoPessoal || Boolean(opcoes.forcarPessoal);
+    // Personalidade e modo história valem enquanto a sessão durar.
+    const estilo = persona.instrucao(sessao.persona);
+    if (estilo) extras.push(estilo);
+    if (sessao.modo && sessao.modo.tipo === 'historia') extras.push(INSTRUCAO_HISTORIA);
+
+    const usarPessoal = (rota.usarContextoPessoal && !(sessao.modo && sessao.modo.tipo === 'historia')) || Boolean(opcoes.forcarPessoal);
     const mensagens = montarMensagens({
       systemPrompt: getSystemPrompt(extras.filter(Boolean).join('\n'), usarPessoal),
       anteriores: sessao.anteriores || [],
@@ -153,8 +161,10 @@ async function responderPergunta(handlerInput, pergunta, opcoes = {}) {
     await aviso.terminou();
 
     logger.info('Resposta pronta', { ok: resultado.ok, provedor: resultado.provedor, decorridoMs: prazo.decorrido() });
+    sessao.ultimaFala = fala;
+    attributesManager.setSessionAttributes(sessao);
     return handlerInput.responseBuilder
-      .speak(fala)
+      .speak(persona.envolver(fala, sessao.persona))
       .reprompt(REPROMPTS[Math.floor(Math.random() * REPROMPTS.length)])
       .withShouldEndSession(false)
       .getResponse();

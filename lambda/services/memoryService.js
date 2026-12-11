@@ -97,6 +97,37 @@ async function registrarUso(id, dia, timeoutMs = 500) {
   }
 }
 
+// Lista de compras/tarefas: registro próprio "lista#<id>", sobrevive ao "esquece tudo".
+// lerLista devolve null se o banco não responde (diferente de lista vazia).
+async function lerLista(id, timeoutMs = 1200) {
+  const tabela = nomeTabela();
+  if (!tabela || !id) return null;
+  try {
+    const db = cliente();
+    const resp = await comTimeout(db.send(new comandos.GetCommand({ TableName: tabela, Key: { id: `lista#${id}` } })), timeoutMs, 'DynamoDB lista');
+    return resp.Item && Array.isArray(resp.Item.itens) ? resp.Item.itens : [];
+  } catch (err) {
+    logger.warn('Lista: falha ao ler', { erro: err.code || err.name });
+    return null;
+  }
+}
+
+async function salvarLista(id, itens, timeoutMs = 1200) {
+  const tabela = nomeTabela();
+  if (!tabela || !id) return false;
+  try {
+    const db = cliente();
+    await comTimeout(db.send(new comandos.PutCommand({
+      TableName: tabela,
+      Item: { id: `lista#${id}`, itens, atualizadoEm: new Date().toISOString(), ttl: Math.floor(Date.now() / 1000) + 400 * 24 * 3600 },
+    })), timeoutMs, 'DynamoDB lista');
+    return true;
+  } catch (err) {
+    logger.warn('Lista: falha ao salvar', { erro: err.code || err.name });
+    return false;
+  }
+}
+
 async function apagar(id, timeoutMs = 1500) {
   const tabela = nomeTabela();
   if (!tabela || !id) return false;
@@ -115,4 +146,4 @@ function _usarCliente(fake, libFake) {
   comandos = libFake;
 }
 
-module.exports = { carregar, salvar, apagar, registrarUso, nomeTabela, _usarCliente };
+module.exports = { carregar, salvar, apagar, registrarUso, lerLista, salvarLista, nomeTabela, _usarCliente };

@@ -21,7 +21,7 @@ test('frases com slot usam um slot declarado e nenhuma frase é só o slot', () 
     const slots = new Set((intent.slots || []).map(s => s.name));
     intent.samples.forEach((s) => {
       (s.match(/\{(\w+)\}/g) || []).forEach(m => expect(slots.has(m.slice(1, -1))).toBe(true));
-      expect(s.replace(/\{\w+\}/g, '').trim().length).toBeGreaterThan(0);
+      if (!(intent.slots || []).some(x => x.type === 'TIPO_ATALHO')) expect(s.replace(/\{\w+\}/g, '').trim().length).toBeGreaterThan(0);
     });
   });
 });

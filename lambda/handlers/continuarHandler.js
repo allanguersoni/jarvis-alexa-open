@@ -19,6 +19,10 @@ const ContinuarHandler = {
         .withShouldEndSession(false)
         .getResponse();
     }
+    const historia = sessao.modo && sessao.modo.tipo === 'historia';
+    if (historia) {
+      return responderPergunta(handlerInput, resposta ? `A criança sugeriu: ${resposta}. Continue a história a partir disso.` : 'Continue a história.');
+    }
     const pergunta = resposta ? `Me conta mais sobre ${resposta}.` : 'Continue de onde parou, com o próximo ponto.';
     return responderPergunta(handlerInput, pergunta);
   },

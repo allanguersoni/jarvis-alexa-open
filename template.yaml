@@ -27,6 +27,7 @@ Globals:
         MEMORY_TABLE: !Ref MemoryTable
         ALEXA_SKILL_ID: !Ref AlexaSkillId
         USE_SSM: "1"
+        JARVIS_VOZES: "1"
 
 Resources:
 

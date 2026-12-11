@@ -41,4 +41,7 @@ function getSystemPrompt(contextoExtra = '', usarContextoPessoal = false) {
   return contextoExtra ? `${base}\n\n${contextoExtra}` : base;
 }
 
-module.exports = { getSystemPrompt, REGRAS_DE_VOZ };
+// Cidade do perfil (opcional): vira a cidade padrão do clima.
+const cidadePerfil = PERFIL && PERFIL.cidade ? PERFIL.cidade : null;
+
+module.exports = { getSystemPrompt, REGRAS_DE_VOZ, cidadePerfil };
