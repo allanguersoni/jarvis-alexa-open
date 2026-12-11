@@ -60,7 +60,26 @@
             "calcula {query}",
             "quero conversar sobre {query}",
             "vamos falar de {query}",
-            "receita de {query}"
+            "receita de {query}",
+            "qual {query}",
+            "quais {query}",
+            "quanto {query}",
+            "quanta {query}",
+            "quantos {query}",
+            "quem {query}",
+            "quando {query}",
+            "onde {query}",
+            "como {query}",
+            "porque {query}",
+            "será que {query}",
+            "você sabe {query}",
+            "sabe me dizer {query}",
+            "me diz se {query}",
+            "o que {query}",
+            "qual a diferença entre {query}",
+            "como está {query}",
+            "como anda {query}",
+            "como estão {query}"
           ]
         },
         {

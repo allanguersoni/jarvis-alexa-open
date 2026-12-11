@@ -28,12 +28,13 @@ function extrairTexto(data) {
 }
 
 // Uma chamada a qualquer provedor da lista (config/providers.js).
-async function chamar(id, messages, tier, timeoutMs) {
+async function chamar(id, messages, tier, timeoutMs, pular = 0) {
   const p = PROVEDORES[id];
   const chave = await getSecret(id);
   if (!chave) return { ok: false, erro: 'sem_chave', provedor: id };
 
-  const modelos = modelosDe(id, tier);
+  const todos = modelosDe(id, tier);
+  const modelos = todos.slice(pular).length ? todos.slice(pular) : todos;
   let corpo = { model: modelos[0], messages, max_tokens: settings.MAX_TOKENS_RESPOSTA, temperature: 0.6 };
   if (p.extra) corpo = p.extra(corpo, modelos);
   const inicio = Date.now();
@@ -60,7 +61,12 @@ async function responder(messages, { tier = 'rapido', prazo, reservaMs = 400 } =
   for (const id of ordem()) {
     const tempo = prazo.fatia(Infinity, reservaMs);
     if (tempo < MIN_PARA_TENTAR_MS) break;
-    const r = await chamar(id, messages, tier, tempo);
+    let r = await chamar(id, messages, tier, tempo);
+    // Resposta vazia = o modelo gastou os tokens "pensando". Tenta o próximo modelo da lista do mesmo provedor.
+    if (!r.ok && r.erro === 'vazio' && modelosDe(id, tier).length > 1) {
+      const t2 = prazo.fatia(Infinity, reservaMs);
+      if (t2 >= MIN_PARA_TENTAR_MS) r = await chamar(id, messages, tier, t2, 1);
+    }
     if (r.ok) return r;
     tentativas.push(r);
   }

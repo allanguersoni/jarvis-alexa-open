@@ -22,7 +22,7 @@ module.exports = {
 
   // Provedores e modelos de IA: veja config/providers.js.
 
-  MAX_TOKENS_RESPOSTA: numero('JARVIS_MAX_TOKENS', 300),
+  MAX_TOKENS_RESPOSTA: numero('JARVIS_MAX_TOKENS', 700),
   MAX_CARACTERES_POR_MENSAGEM: 700,
 
   // Memória

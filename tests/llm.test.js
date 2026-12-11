@@ -100,3 +100,12 @@ describe('vários provedores', () => {
     delete process.env.JARVIS_MODEL_GEMINI;
   });
 });
+
+test('resposta vazia do primeiro modelo: tenta o seguinte do mesmo provedor', async () => {
+  axios.post
+    .mockResolvedValueOnce({ data: { model: 'pensador', choices: [{ message: { content: '' } }], usage: {} } })
+    .mockResolvedValueOnce(ok('Agora sim.'));
+  const r = await llm.responder(msgs, { prazo: criarPrazo(6500) });
+  expect(r).toMatchObject({ ok: true, texto: 'Agora sim.', provedor: 'openrouter' });
+  expect(axios.post.mock.calls[1][1].models).toEqual(axios.post.mock.calls[0][1].models.slice(1));
+});

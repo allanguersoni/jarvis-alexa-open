@@ -11,6 +11,16 @@ const fallbackHandler = require('./handlers/fallbackHandler');
 const sessionEndHandler = require('./handlers/sessionEndHandler');
 const errorHandler = require('./handlers/errorHandler');
 
+const logger = require('./utils/logger');
+
+// Registra só o tipo de pedido (nunca o que a pessoa disse). Ajuda a ver se o pedido chegou e qual intenção a Alexa entendeu.
+const LogDoPedido = {
+  process(handlerInput) {
+    const r = handlerInput.requestEnvelope.request;
+    logger.info('Pedido', { tipo: r.type, intent: r.intent && r.intent.name, locale: r.locale, novaSessao: Boolean(handlerInput.requestEnvelope.session && handlerInput.requestEnvelope.session.new) });
+  },
+};
+
 const builder = Alexa.SkillBuilders.custom()
   .addRequestHandlers(
     launchHandler,
@@ -23,6 +33,7 @@ const builder = Alexa.SkillBuilders.custom()
     fallbackHandler,
     sessionEndHandler,
   )
+  .addRequestInterceptors(LogDoPedido)
   .addErrorHandlers(errorHandler)
   // Necessário para a Progressive Response ("Um momento").
   .withApiClient(new Alexa.DefaultApiClient())
