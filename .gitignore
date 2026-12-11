@@ -25,3 +25,9 @@ lambda/node_modules/
 lambda/config/secrets.json
 lambda/config/perfil.json
 dist/
+
+# Áudios da voz (dado pessoal): nunca no git
+voz/
+*.mp3
+*.wav
+*.m4a
