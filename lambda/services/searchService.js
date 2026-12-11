@@ -1,9 +1,10 @@
 const axios = require('axios');
 const { getSecret } = require('../utils/secrets');
 const logger = require('../utils/logger');
+const cotacao = require('./cotacaoService');
 
 const TAVILY_URL = 'https://api.tavily.com/search';
-const TIMEOUT_PADRAO_MS = 2500; // o orçamento do pedido pode reduzir isso
+const TIMEOUT_PADRAO_MS = 3500; // o orçamento do pedido pode reduzir isso
 
 // ── Gatilhos de busca explícita ────────────────────────────────
 const GATILHOS_BUSCA = [
@@ -57,7 +58,8 @@ const DORKS = [
 function detectarBusca(query) {
   const q = query.toLowerCase();
   const gatilho = GATILHOS_BUSCA.find(g => q.startsWith(g) || q.includes(g));
-  if (!gatilho) return null;
+  // Pergunta de preço de moeda/cripto ("qual o preço do bitcoin") busca sozinha: a cotação é rápida e grátis.
+  if (!gatilho) return cotacao.detectar(query) ? query.trim() : null;
 
   // Remove o gatilho da query para obter o termo de busca limpo
   const termo = query.replace(new RegExp(gatilho, 'i'), '').trim();
@@ -86,6 +88,10 @@ function montarDork(termo) {
 // Devolve null se não houver chave do Tavily (a IA responde sem busca).
 async function buscar(termo, timeoutMs = TIMEOUT_PADRAO_MS) {
   if (!termo || timeoutMs < 500) return null;
+
+  // Preço de moeda/cripto: fonte direta (rápida e exata); se falhar, segue para a busca na web.
+  const direta = await cotacao.consultar(termo, Math.min(1500, timeoutMs));
+  if (direta) return direta;
 
   const apiKey = await getSecret('tavily');
   if (!apiKey) return null;

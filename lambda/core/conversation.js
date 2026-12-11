@@ -95,7 +95,7 @@ async function responderPergunta(handlerInput, pergunta, opcoes = {}) {
     }
 
     const resultadoBusca = opcoes.termoBusca
-      ? await busca.buscar(opcoes.termoBusca, prazo.fatia(2500, 3500))
+      ? await busca.buscar(opcoes.termoBusca, prazo.fatia(3000, 3300))
       : null;
 
     if (mem) {
