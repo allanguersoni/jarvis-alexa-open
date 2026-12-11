@@ -210,3 +210,20 @@ describe('pela Lambda (intents do modelo de voz)', () => {
     expect(fala(r2)).toBe(fala(r1));
   });
 });
+
+describe('identidade em Echo compartilhada', () => {
+  test('outra pessoa na mesma sessão não ouve a última fala, nem herda quiz e personalidade', async () => {
+    const a = await handler(envelope({ intent: 'PersonaIntent', slots: { estilo: 'pirata' }, personId: 'amzn1.ask.person.A' }), {});
+    const q = await handler(envelope({ intent: 'QuizIntent', slots: { tema: 'animais' }, personId: 'amzn1.ask.person.A', session: a.sessionAttributes }), {});
+    expect(q.sessionAttributes.quiz.ativo).toBe(true);
+    const b = await handler(envelope({ intent: 'AtalhoIntent', slots: { atalho: 'x' }, personId: 'amzn1.ask.person.B', session: q.sessionAttributes }), {});
+    // atalho sem id reconhecido: resposta genérica, sem a fala da pessoa A
+    expect(fala(b)).not.toMatch(/Pergunta 1 de 5/);
+    expect(b.sessionAttributes.quiz).toBeUndefined();
+    expect(b.sessionAttributes.persona).toBeUndefined();
+    const rep = envelope({ intent: 'AtalhoIntent', slots: { atalho: 'x' }, personId: 'amzn1.ask.person.B', session: q.sessionAttributes });
+    rep.request.intent.slots.atalho.resolutions = { resolutionsPerAuthority: [{ status: { code: 'ER_SUCCESS_MATCH' }, values: [{ value: { id: 'repetir' } }] }] };
+    const r = await handler(rep, {});
+    expect(fala(r)).toMatch(/Ainda não falei nada/);
+  });
+});

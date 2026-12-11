@@ -42,9 +42,13 @@ function escolha(texto, pergunta) {
   const t = norm(texto).replace(/^(a resposta e |acho que e |eu acho que e |e |letra |opcao |alternativa |a letra |a opcao |a alternativa )+/, '').trim();
   const letras = { a: 0, b: 1, be: 1, c: 2, ce: 2, se: 2 };
   if (t in letras) return letras[t];
-  const porTexto = pergunta.o.findIndex((o) => {
+  // Várias opções podem ter começo igual ("mil novecentos e cinquenta" / "... e cinquenta e oito"): vence a mais longa que cabe.
+  let porTexto = -1;
+  let melhor = 0;
+  pergunta.o.forEach((o, i) => {
     const on = norm(o).replace(/^(o|a|os|as) /, '');
-    return on && (t.includes(on) || on.includes(t) && t.length >= 4);
+    const casa = on && (t === on || t.includes(on) || (on.includes(t) && t.length >= 4));
+    if (casa && on.length > melhor) { melhor = on.length; porTexto = i; }
   });
   return porTexto >= 0 ? porTexto : null;
 }

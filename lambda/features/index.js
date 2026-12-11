@@ -1,6 +1,6 @@
 // Recursos extras: lista, clima, quiz, historinha, personalidades, piada/charada/fato.
 // Cada recurso responde por código (rápido, sem IA); só a historinha usa a IA.
-const { responderPergunta, idDaMemoria } = require('../core/conversation');
+const { responderPergunta, idDaMemoria, garantirIdentidade } = require('../core/conversation');
 const persona = require('./persona');
 const lista = require('./lista');
 const clima = require('./clima');
@@ -15,6 +15,7 @@ async function executar(handlerInput, fn) {
   const am = handlerInput.attributesManager;
   const sessao = am.getSessionAttributes();
   const id = idDaMemoria(handlerInput.requestEnvelope);
+  garantirIdentidade(sessao, id);
   const r = await fn({ sessao, id });
   if (r && r.delegar) {
     am.setSessionAttributes(sessao);

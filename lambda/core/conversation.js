@@ -28,6 +28,22 @@ function idDaMemoria(requestEnvelope) {
   return pessoa || Alexa.getUserId(requestEnvelope);
 }
 
+// Numa Echo compartilhada, pessoas diferentes podem falar na mesma sessão. Quando a pessoa muda,
+// nada da anterior pode vazar: memória, histórico, última fala, jogo, personalidade, charada e contagens.
+function garantirIdentidade(sessao, id) {
+  const anterior = sessao.pessoaId || sessao.memoriaId;
+  if (anterior && anterior !== id) {
+    ['memoriaId', 'anteriores', 'history', 'turnosTotais', 'ultimaConversa', 'lastQuery', 'usoSessao',
+      'ultimaFala', 'quiz', 'charada', 'modo', 'persona', 'usados'].forEach((k) => { sessao[k] = undefined; });
+    sessao.memoriaCarregada = false;
+    sessao.anteriores = [];
+    sessao.history = [];
+    sessao.turnosTotais = 0;
+    sessao.usoSessao = 0;
+  }
+  sessao.pessoaId = id;
+}
+
 function cortar(texto) {
   const t = String(texto || '');
   return t.length > settings.MAX_CARACTERES_POR_MENSAGEM ? `${t.slice(0, settings.MAX_CARACTERES_POR_MENSAGEM)}…` : t;
@@ -72,16 +88,7 @@ async function responderPergunta(handlerInput, pergunta, opcoes = {}) {
     // A identidade vem de CADA pedido (numa Echo compartilhada, pessoas diferentes podem falar na mesma sessão).
     // Se mudou, a memória e o histórico da sessão anterior não podem vazar para a nova pessoa.
     const id = idDaMemoria(requestEnvelope);
-    if (sessao.memoriaId && sessao.memoriaId !== id) {
-      sessao.memoriaId = undefined;
-      sessao.memoriaCarregada = false;
-      sessao.anteriores = [];
-      sessao.history = [];
-      sessao.turnosTotais = 0;
-      sessao.ultimaConversa = undefined;
-      sessao.lastQuery = undefined;
-      sessao.usoSessao = 0;
-    }
+    garantirIdentidade(sessao, id);
     // Memória (só na 1ª vez da sessão) e contador diário são chamadas independentes ao DynamoDB: vão juntas.
     const [mem, usoHoje] = await Promise.all([
       sessao.memoriaCarregada ? null : memoria.carregar(id, prazo.fatia(800, 4000)),
@@ -173,4 +180,4 @@ async function responderPergunta(handlerInput, pergunta, opcoes = {}) {
   }
 }
 
-module.exports = { responderPergunta, montarMensagens, idDaMemoria };
+module.exports = { responderPergunta, montarMensagens, idDaMemoria, garantirIdentidade };
