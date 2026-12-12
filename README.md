@@ -4,7 +4,10 @@ Transforme o seu Echo (ou o app da Alexa no celular) em um assistente com inteli
 
 - **Você escolhe a IA:** OpenRouter, DeepSeek, Groq, Google Gemini, OpenAI, Claude ou Mistral. Use uma só ou várias: se uma falhar, o Jarvis tenta a próxima.
 - **Lembra da conversa:** guarda as últimas trocas e entende "continua".
-- **Pesquisa na web** (opcional): "pesquisa o preço do dólar".
+- **Pesquisa na web** (opcional): "pesquisa o resultado do jogo de ontem". Cotações (bitcoin, dólar, euro e outras) têm consulta direta e rápida.
+- **Para a família toda:** quiz com pontuação, historinhas, 7 personalidades (pirata, robô, J.A.R.V.I.S., criança, narrador de futebol, professor, vovó mineira), piadas, charadas, trava-línguas e fatos curiosos.
+- **No dia a dia:** lista de compras que fica salva por pessoa e previsão do tempo.
+- **Com a sua voz (opcional):** as falas fixas podem tocar em áudios gravados com a voz clonada de quem instalou. Veja [Voz própria](#voz-própria-opcional).
 - **Respeita o limite da Alexa:** ela desiste após ~8 s. O Jarvis trabalha com 6,5 s e diz "Um momento…" se a IA demorar.
 - **Barato:** hospedagem grátis (Alexa-hosted). Você paga só o uso da IA, normalmente centavos por mês.
 - **Seu, de verdade:** as chaves ficam na sua conta, nunca no git.
@@ -113,10 +116,29 @@ Coloque **quantas quiser** em `lambda/config/secrets.json` (o instalador faz iss
 | "pesquisa o preço do dólar" | Busca na web (precisa da chave Tavily) |
 | "continua" | Segue o assunto |
 | "esquece tudo" | Apaga a memória |
+| "quanto está o bitcoin" / "o dólar" | Cotação direta (bitcoin, dólar, euro e outras) |
+| "como está o tempo" / "previsão em Belo Horizonte" | Previsão do tempo |
+| "adiciona leite e pão na lista" / "o que tem na lista" | Lista de compras (adicionar, remover, ler, limpar) |
+| "vamos jogar quiz" / "quiz de animais" | Quiz de 5 perguntas com pontuação. Responda "letra B" ou fale a opção |
+| "conta uma historinha de dragão" | História infantil sobre o tema que você pedir |
+| "fale como um pirata" | Personalidades: pirata, robô, J.A.R.V.I.S., criança, narrador, professor, vovó. "Volta ao normal" desliga |
+| "me conta uma piada" / "uma charada" / "um trava-língua" / "um fato curioso" | Diversão pronta, sem repetir na mesma conversa |
 | "pare" | Encerra |
 
 > **"Ativar Jarvis"?** O verbo ("abrir", "iniciar") é da Alexa, não do projeto. Em pt-BR, "abrir" funciona de forma confiável.
 > **Nome de invocação:** o padrão é `meu jarvis` (duas palavras, como a Amazon exige para publicar). Nomes de uma palavra só, como `jarvis`, podem colidir com skills ou rotinas que já existem e não abrir a sua. Para trocar, edite `invocationName` em `skill-package/interactionModels/custom/pt-BR.json`, salve e rode **Build skill** de novo.
+
+## Voz própria (opcional)
+
+As falas fixas (piadas, charadas, trava-línguas, fatos e todo o quiz) podem tocar em **áudios pré-gravados com a sua voz**. O que não tiver áudio, e qualquer personalidade ativa, continua na voz da Alexa. A resposta da IA em si não muda.
+
+1. Clone **a sua própria voz** num serviço de voz (o projeto foi testado com o ElevenLabs). Use só a sua voz ou a de quem autorizou.
+2. Coloque `ELEVENLABS_API_KEY` e `ELEVENLABS_VOICE_ID` no `.env` (ele nunca vai para o git).
+3. Gere os áudios: `node scripts/gerar-vozes.js --base https://SEU-BUCKET.s3.amazonaws.com/v/`. O script lê a lista de falas em `lambda/features/voz.js`, gera só o que falta, converte para o formato da Alexa (MP3, 16 kHz, 48 kbps) em `voz/clipes/` e atualiza `lambda/features/dados/vozes.json`. Use `--dry` para ver quantas falas e caracteres serão gerados antes de gastar créditos.
+4. Publique a pasta `voz/clipes/` num endereço HTTPS público. Por exemplo, um bucket S3 com leitura pública só do prefixo `v/`.
+5. Ligue com a variável `JARVIS_VOZ_CLONE=1` e faça o deploy.
+
+Os áudios e a pasta `voz/` ficam fora do git. Cada fala é identificada por um código do texto: se você mudar uma piada, é só rodar o script de novo.
 
 ## Segurança das suas chaves
 
@@ -161,12 +183,13 @@ lambda/
   index.js              entrada da Lambda
   handlers/             um arquivo por intenção (abrir, perguntar, pesquisar…)
   core/conversation.js  fluxo de uma pergunta
-  services/             llmService (IA), routerService, memoryService, searchService
+  services/             llmService (IA), routerService, memoryService, searchService, cotacaoService
+  features/             quiz, personalidades, lista, clima, diversão e voz própria (voz.js)
   config/providers.js   lista de IAs e modelos
   config/settings.js    tempos, fuso horário, tamanho da resposta
   utils/                orçamento de tempo, limpeza de fala, segredos
 skill-package/          modelo de voz (frases que a Alexa entende)
-scripts/                instalar.sh, pack-hosted.sh, deploy-sam.sh
+scripts/                instalar.sh, pack-hosted.sh, deploy-sam.sh, gerar-vozes.js
 tests/                  testes automáticos (npm test)
 template.yaml           deploy opcional na sua conta AWS (SAM)
 ```
