@@ -28,6 +28,7 @@ Globals:
         ALEXA_SKILL_ID: !Ref AlexaSkillId
         USE_SSM: "1"
         JARVIS_VOZES: "1"
+        JARVIS_VOZ_CLONE: "1"
 
 Resources:
 

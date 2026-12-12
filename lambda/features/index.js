@@ -5,6 +5,7 @@ const persona = require('./persona');
 const lista = require('./lista');
 const clima = require('./clima');
 const quiz = require('./quiz');
+const voz = require('./voz');
 const diversao = require('./diversao');
 const { norm } = require('./util');
 
@@ -25,7 +26,7 @@ async function executar(handlerInput, fn) {
   sessao.ultimaFala = fala;
   am.setSessionAttributes(sessao);
   return handlerInput.responseBuilder
-    .speak(persona.envolver(fala, sessao.persona))
+    .speak(sessao.persona ? persona.envolver(fala, sessao.persona) : voz.trocar(fala))
     .reprompt((r && r.reprompt) || REPROMPT)
     .withShouldEndSession(false)
     .getResponse();

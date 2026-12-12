@@ -91,7 +91,7 @@ function pular(sessao) {
   const quiz = sessao.quiz;
   if (!quiz || !quiz.ativo) return null;
   const pergunta = PERGUNTAS[quiz.atual];
-  return proxima(sessao, `Tudo bem, era a ${LETRAS[pergunta.c]}, ${pergunta.o[pergunta.c]}.`);
+  return proxima(sessao, `Tudo bem. A certa era a ${LETRAS[pergunta.c]}, ${pergunta.o[pergunta.c]}.`);
 }
 
 function repetir(sessao) {
